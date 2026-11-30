@@ -881,7 +881,9 @@ const ALN={S:'SOLEIL',E:'ETOILE',L:'LUNE'};
 let FXEV=[], FXSRC=null;
 const ev=(o)=>FXEV.push(Object.assign({src:FXSRC},o));
 function T(us,n){ if(n<=0) return; arr(us).filter(live).forEach(u=>{ev({t:'tok',pl:u.pl,id:u.id,n});u.tok+=n;fxlog(`${nm(u)} gagne ${n} jeton(s) ♥`);}); }
-function SH(us){ arr(us).filter(live).forEach(u=>{ev({t:'sh',pl:u.pl,id:u.id});u.sh++;fxlog(`${nm(u)} gagne un bouclier 🛡`);}); }
+function SH(us){ // si la même carte vient d'infliger des dégâts différés, le bouclier arrive après eux (ordre du texte)
+  if(FXDEFER&&FXDEFER.some(d=>d.src===FXSRC)){ const src=FXSRC, L=arr(us).slice(); FXDEFER.push({src,fn:()=>SH(L)}); return; }
+  arr(us).filter(live).forEach(u=>{ev({t:'sh',pl:u.pl,id:u.id});u.sh++;fxlog(`${nm(u)} gagne un bouclier 🛡`);}); }
 function clampCs(c){ if(c){ if(c.atk>10) c.atk=10; if(c.vie>10) c.vie=10; } return c; }
 function trk(pl,k,n){ const p=S&&S.players&&S.players[pl]; if(!p||!n) return; p.trk=p.trk||{}; p.trk[k]=(p.trk[k]||0)+n; }
 function CA(us,n){ if(n<=0) return; arr(us).forEach(u=>{if(!u)return;const c=C(u);const b=c.atk;c.atk=Math.min(10,c.atk+n);if(c.atk>b){ev({t:'atk',pl:u.pl,id:u.id,from:b,to:c.atk});trk(u.pl,'gA',c.atk-b);}if(c.atk>b)fxlog(`${nm(u)} : +${c.atk-b} coche ATK`);}); }
