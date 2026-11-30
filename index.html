@@ -3480,7 +3480,7 @@ function soloAI(){ // l'hôte joue les sièges IA (hors ligne comme en ligne)
   if(T.phase==='dprep'&&T.dpChoice){ for(const s of AIS){ if(TT.T.phase!=='dprep'||!TT.T.dpChoice||TT.T.dpChoice[s]) continue;
       const deck=TT.T.dpDecks[s]; const ids=deck.slice().sort((a,b)=>(DEF[b].c1*1.3+aiCardValue(b)*0.4)-(DEF[a].c1*1.3+aiCardValue(a)*0.4)).slice(0,3);
       const al={}; shuffle(['S','E','L']).forEach((k,i)=>al[ids[i]]=k); tourDP(s,{ids,al}); } return; }
-  if(T.phase==='build'&&T.builds){ for(const s of AIS){ if(TT.T.phase!=='build'||!TT.T.builds||TT.T.builds[s]) continue; const ts=TT.T; aiBuildAsync('tb'+s+'-'+(ts.t0||0),Object.assign({},AIW_BASE,AIPRESET[tLv(s)]||{})).then(d=>{ if(TT.T===ts&&ts.phase==='build'&&ts.builds&&!ts.builds[s]) tourBuild(s,d); }); } return; }
+  if(T.phase==='build'&&T.builds){ for(const s of AIS){ if(TT.T.phase!=='build'||!TT.T.builds||TT.T.builds[s]) continue; if(TT.solo&&!(T.autoB&&T.autoB[s])) continue; const ts=TT.T; aiBuildAsync('tb'+s+'-'+(ts.t0||0),Object.assign({},AIW_BASE,AIPRESET[tLv(s)]||{})).then(d=>{ if(TT.T===ts&&ts.phase==='build'&&ts.builds&&!ts.builds[s]) tourBuild(s,d); }); } return; }
 }
 function soloMatch(r){ // mon duel contre un siège IA, joué sur mon appareil
   const pr=myPair(r), a=TT.seat, b=pr[0]===a?pr[1]:pr[0];
@@ -3582,7 +3582,7 @@ function tourHTML(){
       ${sent?'<div class="center" style="margin-top:8px"><button class="waitbtn" disabled>⏳ En attente de l’autre joueur…</button></div>':''}
       <p class="center muted" style="font-size:14px">Les paquets passent au joueur suivant quand les ${T.n||4} ont choisi.</p>${pickedHTML(D.decks[TT.seat])}</div>`;
   }
-  if(T.phase==='build') return buildHTML('t4b-'+NET.code,tName(TT.seat));
+  if(T.phase==='build'){ const s=tBuildFor(); if(s!=null) return buildHTML('t4b-'+NET.code+'-'+s,'Deck de '+tName(s),true); return buildHTML('t4b-'+NET.code,tName(TT.seat)); }
   if(T.phase==='pool') return poolHTML('t4p-'+NET.code,T.n||4,TT.isHost);
   if(T.phase==='dprep'){ return dpHTML('t4-'+(T.dpDecks[TT.seat]||[]).join('.'),'tour',T.dpDecks[TT.seat],tName(TT.seat)); }
   if(T.phase==='prep') return tourPrepHTML();
@@ -4224,26 +4224,38 @@ const modeLabel=m=>MODE_LABEL[m]||'Scellé';
 /* ---- Construit : choisir 12 héros ---- */
 function bdEnsure(key){ if(!UI.bd||UI.bd.key!==key) UI.bd={key,sel:[],page:0,done:false}; return UI.bd; }
 const BUILD_IDS=()=>DEFS.filter(c=>!NOINT||!c.inter).map(c=>c.id);
-function buildHTML(key,title){ // construit : toutes les cartes visibles, 12 à choisir (ou numéros tapés), puis « Valider ce deck »
+function buildHTML(key,title,auto){ // construit : toutes les cartes visibles, 12 à choisir (ou numéros tapés), puis « Valider ce deck »
   const B=bdEnsure(key), ids=BUILD_IDS();
   if(B.done) return `<div class="paper">${phHead('🧱','Construction','',[esc(title)])}<div class="center"><button class="waitbtn" disabled>⏳ En attente de l’autre joueur…</button></div>
     <h3 style="margin-top:12px">Mon deck</h3><div class="draft4 dgrid">${B.sel.map(id=>`<div class="handcard"><div class="cardwrap" data-act="zoom" data-id="${id}">${cardHTML(null,id,{})}</div></div>`).join('')}</div></div>`;
-  return `<div class="paper">${phHead('🧱','Construction','Choisis les <b>12 héros</b> de ton deck.',[esc(title),`Deck <b>${B.sel.length}</b>/12`])}
+  return `<div class="paper">${phHead('🧱','Construction',auto?'Choisis les <b>12 héros</b> de son deck.':'Choisis les <b>12 héros</b> de ton deck.',[esc(title),`Deck <b>${B.sel.length}</b>/12`])}
+    ${auto?'<div class="center" style="margin:-4px 0 10px"><button data-act="bdauto">🤖 Laisser l’IA construire son deck</button></div>':''}
     <div class="bdcodes"><input id="bdcodes" inputmode="numeric" placeholder="Ex. : 3, 12, 25, 47, 60, …" value="${esc(B.codes||'')}"><button class="small" data-act="bdcodes">Sélectionner ces numéros</button>${B.sel.length?'<button class="small" data-act="bdclear">↺ Vider</button>':''}</div>
     ${B.sel.length===12?'<div class="bdgo"><button class="primary" data-act="bdok">✅ Valider ce deck</button></div>':''}
     <div class="draft4 dgrid">${ids.map(id=>{ const k=B.sel.indexOf(id); return `<div class="handcard"><div class="cardwrap" data-act="bdsel" data-id="${id}">${cardHTML(null,id,{cls:k>=0?'sel':''})}${k>=0?`<span class="dpnum">${k+1}</span>`:''}</div></div>`; }).join('')}</div></div>`;
 }
+// tournoi solo construit : une fois mon deck validé, je construis (ou délègue) celui de chaque IA, l'un après l'autre
+function tBuildFor(){ const T=TT.T; if(!TT.solo||!T||T.phase!=='build'||!T.builds||!T.builds[TT.seat]) return null;
+  const s=tSeats().find(x=>x!==TT.seat&&!T.builds[x]&&!(T.autoB&&T.autoB[x])); return s==null?null:s; }
+function buildAuto(){
+  if(TT.on&&!S){ const s=tBuildFor(); if(s==null) return; TT.T.autoB=TT.T.autoB||{}; TT.T.autoB[s]=1; UI.bd=null; soloAI(); render(); scrollTop0(); return; }
+  if(!S||S.buildFor==null) return; const B=UI.bd; if(B) B.done=true; render();
+  aiBuildAsync('cb'+(S.stc&&S.stc.id),Object.assign({},(aiUseLevel(),AIW))).then(d=>{ if(!S||S.phase!=='build'||S.buildFor==null) return; P(S.buildFor).deck=d; S.buildFor=null; UI.bd=null; enterDraftPrep(); S.handoff=null; save(); render(); scrollTop0(); });
+}
 function buildDone(){
   const B=UI.bd; if(!B||B.done||B.sel.length!==12) return; const ids=B.sel.slice();
-  if(TT.on&&!S){ B.done=true; if(TT.isHost) tourBuild(TT.seat,ids); else TT.base.send({t:'build',ids}); render(); return; }
+  if(TT.on&&!S){ const fs=tBuildFor(); if(fs!=null){ UI.bd=null; tourBuild(fs,ids); render(); scrollTop0(); return; }
+    B.done=true; if(TT.isHost) tourBuild(TT.seat,ids); else TT.base.send({t:'build',ids}); render(); scrollTop0(); return; }
   if(NET.on){ B.done=true; netAct({t:'build',ids}); render(); return; }
-  const pl=S.turn; P(pl).deck=ids; if(!(pl===0&&S.ai)) UI.bd=null;
+  if(S.ai&&S.buildFor!=null){ P(S.buildFor).deck=ids; S.buildFor=null; UI.bd=null; enterDraftPrep(); S.handoff=null; save(); render(); scrollTop0(); return; }
+  const pl=S.turn; P(pl).deck=ids; UI.bd=null;
   if(pl===0&&!S.ai){ S.turn=1; S.handoff=1; save(); render(); scrollTop0(); return; }
-  if(pl===0&&S.ai){ B.done=true; render(); aiBuildAsync('cb'+(S.stc&&S.stc.id),Object.assign({},(aiUseLevel(),AIW))).then(d=>{ if(!S||S.phase!=='build') return; P(AIP).deck=d; UI.bd=null; enterDraftPrep(); S.handoff=null; save(); render(); scrollTop0(); }); return; }
+  if(pl===0&&S.ai){ S.buildFor=AIP; save(); render(); scrollTop0(); return; } // contre l'IA : le joueur choisit aussi le deck de l'IA
   enterDraftPrep(); if(S.ai) S.handoff=null; save(); render(); scrollTop0();
 }
 const validBuild=ids=>Array.isArray(ids)&&ids.length===12&&new Set(ids).size===12&&ids.every(id=>DEF[id]);
-function buildScreen(){ const pl=NET.on?NET.me:S.turn; return buildHTML(`${NET.on?'n':'l'}-${pl}-${S.prepId||''}-${S.stc&&S.stc.id}`,P(pl).name); }
+function buildScreen(){ const ai=S.buildFor!=null, pl=ai?S.buildFor:(NET.on?NET.me:S.turn);
+  return buildHTML(`${NET.on?'n':'l'}-${pl}-${S.prepId||''}-${S.stc&&S.stc.id}`,ai?`Deck de ${P(pl).name}`:P(pl).name,ai); }
 
 /* ---- Pool préconstruit en random : bannir des cartes ---- */
 function plEnsure(key){ if(!UI.pl||UI.pl.key!==key) UI.pl={key,ban:[],page:0}; return UI.pl; }
@@ -4383,6 +4395,7 @@ document.addEventListener('click',e=>{
     case 'bdsel': { const B=UI.bd; if(!B||B.done) return; const id=+t.dataset.id; if(B.sel.includes(id)) B.sel=B.sel.filter(x=>x!==id); else if(B.sel.length<12) B.sel.push(id); else toast('Ton deck a déjà 12 héros : retire une carte avant d’en ajouter une.'); render(); return; }
     case 'bdrem': { const B=UI.bd; if(!B||B.done) return; B.sel=B.sel.filter(x=>x!==+t.dataset.id); render(); return; }
     case 'bdok': buildDone(); return;
+    case 'bdauto': buildAuto(); return;
     case 'bdclear': if(UI.bd&&!UI.bd.done){ UI.bd.sel=[]; render(); } return;
     case 'bdcodes': { const B=UI.bd; if(!B||B.done) return; const raw=($('#bdcodes')&&$('#bdcodes').value)||''; B.codes=raw;
       const ok=new Set(BUILD_IDS()), nums=raw.split(/[^0-9]+/).filter(Boolean).map(Number), bad=nums.filter(n=>!ok.has(n)), sel=[...new Set(nums.filter(n=>ok.has(n)))];
