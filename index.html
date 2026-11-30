@@ -509,6 +509,8 @@ body.vsai .p2lbl{display:none}
 .dgrid .cardwrap{position:relative}
 .dpaged .dvalid{white-space:nowrap}
 .dgrid .dvalid{white-space:normal;width:max-content;max-width:86%;text-align:center;line-height:1.15}
+.bdcodes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:0 auto 10px;max-width:640px}.bdcodes input{flex:1 1 220px;font-size:16px;padding:6px 10px}
+.bdgo{position:sticky;top:6px;z-index:70;text-align:center;margin:0 0 10px}.bdgo .primary{font-size:20px;padding:10px 26px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .dpnum{position:absolute;top:6px;right:6px;z-index:55;background:#2e8b57;color:#fff;font-weight:bold;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-size:17px;box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none}
 body:not(.mob) .draft4.dgrid{width:calc(var(--w4,760px)*.82);margin-left:calc(50% - var(--w4,760px)*.41)}
 body.mob .draft4.dgrid{grid-template-columns:repeat(2,1fr)!important;gap:4px 6px}
@@ -1480,7 +1482,7 @@ function menuHTML(){
       <button class="primary hbig" data-act="online">Entrer dans le salon <span id="asbadge" class="lbadge turn" style="display:none"></span></button></div>`:''}
     <div class="hcard camp"><div class="hc-head"><span class="hc-ico">⚔️</span><div><h2>Campagne contre l’IA</h2></div></div>
       <div class="hform">
-        <label>Format ${sel('mode',[['sealed','Scellé'],['draft','Draft']],'sealed')}</label>
+        <label>Format ${sel('mode',[['sealed','Scellé'],['draft','Draft'],['built','Construit']],'sealed')}</label>
         <label class="nichk"><input type="checkbox" class="noint" ${noIntPref()?'checked':''}> Sans cartes interactives</label>
         <label>Adversaires ${sel('np',[['2','1 IA'],['4','Tournoi à 4 (3 IA)'],['6','Tournoi à 6 (5 IA)'],['8','Tournoi à 8 (7 IA)']],'2')}</label>
         <label class="lvllbl">Niveau ${sel('lvl',['facile','normal','difficile'].map(k=>[k,AILVL_LBL[k]]),lsGet('zh_lvl')||'normal')}</label>
@@ -2556,7 +2558,7 @@ function lbyToast(msg){ const el=document.createElement('div'); el.className='lb
 function lbyCreate(){ // crée une table selon le format et le nombre de joueurs choisis
   if(UI.lplay==='async'){ const n=$('#nsize')?+$('#nsize').value:2; if(n>2) atCreate(n); else asCreate(); return; }
   const f=$('#nmode')?$('#nmode').value:'sealed', n=$('#nsize')?+$('#nsize').value:2; NET.tsize=n;
-  if(n>2){ tourHost(f==='draft'?'t4d':'t4s',n); return; }
+  if(n>2){ tourHost(f==='draft'?'t4d':f==='built'?'t4b':'t4s',n); return; }
   NET.mode=f; NET.set=curSetPref(); hostTable(null);
 }
 function lbyQuick(){
@@ -3235,7 +3237,7 @@ function lobbyHTML(){
     <div class="paper lcard lb-wide"><h3>✨ Créer une table</h3>
      ${seg('play',pl,[['live','● En direct'],['async','⏳ Tour par tour']])}
      <p class="muted lb-help">${pl==='async'?'Chacun joue quand il veut. La partie démarre dès qu’un joueur s’inscrit, et tu retrouves tout ce qui s’est passé à ton retour.':'Vous jouez ensemble en même temps, la table reste ouverte tant que tu es là.'}</p>
-     <div class="lb-opts"><label>Format <select id="nmode"><option value="sealed">Scellé</option><option value="draft" ${/draft|t4d/.test(NET.mode||'')?'selected':''}>Draft</option></select></label>
+     <div class="lb-opts"><label>Format <select id="nmode"><option value="sealed">Scellé</option><option value="draft" ${/draft|t4d/.test(NET.mode||'')?'selected':''}>Draft</option><option value="built" ${/built|t4b/.test(NET.mode||'')?'selected':''}>Construit</option></select></label>
      <label class="nichk"><input type="checkbox" class="noint" ${noIntPref()?'checked':''}> Sans cartes interactives</label>
      <label>Joueurs <select id="nsize">${[2,4,6,8].map(k=>`<option value="${k}" ${(NET.tsize||2)===k?'selected':''}>${k===2?'2 joueurs':'Tournoi à '+k}</option>`).join('')}</select></label></div>
      <div class="center" style="margin-top:8px">${busy&&pl==='live'?'<span class="muted">Tu as déjà une table ouverte.</span>':`<button class="primary big" data-act="nhost">${pl==='async'?'Créer la table tour par tour':'Créer la table'}</button>`}</div>
@@ -3478,7 +3480,7 @@ function soloAI(){ // l'hôte joue les sièges IA (hors ligne comme en ligne)
   if(T.phase==='dprep'&&T.dpChoice){ for(const s of AIS){ if(TT.T.phase!=='dprep'||!TT.T.dpChoice||TT.T.dpChoice[s]) continue;
       const deck=TT.T.dpDecks[s]; const ids=deck.slice().sort((a,b)=>(DEF[b].c1*1.3+aiCardValue(b)*0.4)-(DEF[a].c1*1.3+aiCardValue(a)*0.4)).slice(0,3);
       const al={}; shuffle(['S','E','L']).forEach((k,i)=>al[ids[i]]=k); tourDP(s,{ids,al}); } return; }
-  if(T.phase==='build'&&T.builds){ for(const s of AIS){ if(TT.T.phase!=='build'||!TT.T.builds||TT.T.builds[s]) continue; tourBuild(s,shuffle(ALL_IDS()).slice(0,12)); } return; }
+  if(T.phase==='build'&&T.builds){ for(const s of AIS){ if(TT.T.phase!=='build'||!TT.T.builds||TT.T.builds[s]) continue; const ts=TT.T; aiBuildAsync('tb'+s+'-'+(ts.t0||0),Object.assign({},AIW_BASE,AIPRESET[tLv(s)]||{})).then(d=>{ if(TT.T===ts&&ts.phase==='build'&&ts.builds&&!ts.builds[s]) tourBuild(s,d); }); } return; }
 }
 function soloMatch(r){ // mon duel contre un siège IA, joué sur mon appareil
   const pr=myPair(r), a=TT.seat, b=pr[0]===a?pr[1]:pr[0];
@@ -3960,6 +3962,10 @@ function aiDraftAsync(tag,mine,pack,aw){
       else setTimeout(step,8); };
     setTimeout(step,0); });
 }
+// construit : l'IA bâtit son deck comme un draft de 12 tours, sur des paquets tirés dans toutes les cartes
+const ABUILD={};
+function aiBuildAsync(tag,aw){ if(ABUILD[tag]) return ABUILD[tag];
+  return ABUILD[tag]=(async()=>{ const deck=[]; for(let r=0;r<12;r++){ const pack=shuffle(BUILD_IDS().filter(x=>!deck.includes(x))).slice(0,12); deck.push(await aiDraftAsync(tag+'-'+r,deck,pack,aw)); } return deck; })(); }
 function campDraftKick(){ // campagne contre l'IA : l'IA prépare son choix pendant que le joueur choisit
   if(!S||!S.ai||NET.on||UI.tuto||S.phase!=='draft'||!S.draft||S.draft.turn!==0) return;
   const D=S.draft; if(!D.packs[AIP]||!D.packs[AIP].length) return;
@@ -4217,25 +4223,23 @@ const modeLabel=m=>MODE_LABEL[m]||'Scellé';
 
 /* ---- Construit : choisir 12 héros ---- */
 function bdEnsure(key){ if(!UI.bd||UI.bd.key!==key) UI.bd={key,sel:[],page:0,done:false}; return UI.bd; }
-function buildHTML(key,title){
-  const B=bdEnsure(key), ids=ALL_IDS(), pages=Math.ceil(ids.length/4);
-  B.page=Math.min(Math.max(0,B.page),pages-1); const cur=ids.slice(B.page*4,B.page*4+4);
-  const wait='<button class="waitbtn" disabled>⏳ En attente de l’autre joueur…</button>';
+const BUILD_IDS=()=>DEFS.filter(c=>!NOINT||!c.inter).map(c=>c.id);
+function buildHTML(key,title){ // construit : toutes les cartes visibles, 12 à choisir (ou numéros tapés), puis « Valider ce deck »
+  const B=bdEnsure(key), ids=BUILD_IDS();
+  if(B.done) return `<div class="paper">${phHead('🧱','Construction','',[esc(title)])}<div class="center"><button class="waitbtn" disabled>⏳ En attente de l’autre joueur…</button></div>
+    <h3 style="margin-top:12px">Mon deck</h3><div class="draft4 dgrid">${B.sel.map(id=>`<div class="handcard"><div class="cardwrap" data-act="zoom" data-id="${id}">${cardHTML(null,id,{})}</div></div>`).join('')}</div></div>`;
   return `<div class="paper">${phHead('🧱','Construction','Choisis les <b>12 héros</b> de ton deck.',[esc(title),`Deck <b>${B.sel.length}</b>/12`])}
-    ${B.done?'':`<div class="dpager"><button class="parr" data-act="bdpage" data-d="-1" ${B.page>0?'':'disabled'}>◀</button><span class="pinfo">${B.page+1} / ${pages}</span><button class="parr" data-act="bdpage" data-d="1" ${B.page<pages-1?'':'disabled'}>▶</button></div>
-    <div class="draft4">${cur.map(id=>`<div class="handcard"><div class="cardwrap" data-act="bdsel" data-id="${id}">${cardHTML(null,id,{cls:B.sel.includes(id)?'sel':''})}</div>
-      <div class="lbl">${B.sel.includes(id)?'<b>✓</b>':''}</div></div>`).join('')}</div>`}
-    <div class="center" style="margin-top:8px">${B.done?wait:`<button class="primary" data-act="bdok" ${B.sel.length===12?'':'disabled'}>Valider mon deck</button>`}</div>
-    ${B.sel.length?`<h3 style="margin-top:12px">Mon deck (${B.sel.length}/12)${B.done?'':' <span class="muted" style="font-size:14px">— touche une carte pour la retirer</span>'}</h3>
-      <div class="pickedgrid">${B.sel.map(id=>`<div class="cardwrap" data-act="${B.done?'zoom':'bdrem'}" data-id="${id}">${cardHTML(null,id,{})}</div>`).join('')}</div>`:''}</div>`;
+    <div class="bdcodes"><input id="bdcodes" inputmode="numeric" placeholder="Ex. : 3, 12, 25, 47, 60, …" value="${esc(B.codes||'')}"><button class="small" data-act="bdcodes">Sélectionner ces numéros</button>${B.sel.length?'<button class="small" data-act="bdclear">↺ Vider</button>':''}</div>
+    ${B.sel.length===12?'<div class="bdgo"><button class="primary" data-act="bdok">✅ Valider ce deck</button></div>':''}
+    <div class="draft4 dgrid">${ids.map(id=>{ const k=B.sel.indexOf(id); return `<div class="handcard"><div class="cardwrap" data-act="bdsel" data-id="${id}">${cardHTML(null,id,{cls:k>=0?'sel':''})}${k>=0?`<span class="dpnum">${k+1}</span>`:''}</div></div>`; }).join('')}</div></div>`;
 }
 function buildDone(){
   const B=UI.bd; if(!B||B.done||B.sel.length!==12) return; const ids=B.sel.slice();
   if(TT.on&&!S){ B.done=true; if(TT.isHost) tourBuild(TT.seat,ids); else TT.base.send({t:'build',ids}); render(); return; }
   if(NET.on){ B.done=true; netAct({t:'build',ids}); render(); return; }
-  const pl=S.turn; P(pl).deck=ids; UI.bd=null;
+  const pl=S.turn; P(pl).deck=ids; if(!(pl===0&&S.ai)) UI.bd=null;
   if(pl===0&&!S.ai){ S.turn=1; S.handoff=1; save(); render(); scrollTop0(); return; }
-  if(pl===0&&S.ai){ P(AIP).deck=shuffle(ALL_IDS()).slice(0,12); }
+  if(pl===0&&S.ai){ B.done=true; render(); aiBuildAsync('cb'+(S.stc&&S.stc.id),Object.assign({},(aiUseLevel(),AIW))).then(d=>{ if(!S||S.phase!=='build') return; P(AIP).deck=d; UI.bd=null; enterDraftPrep(); S.handoff=null; save(); render(); scrollTop0(); }); return; }
   enterDraftPrep(); if(S.ai) S.handoff=null; save(); render(); scrollTop0();
 }
 const validBuild=ids=>Array.isArray(ids)&&ids.length===12&&new Set(ids).size===12&&ids.every(id=>DEF[id]);
@@ -4379,6 +4383,13 @@ document.addEventListener('click',e=>{
     case 'bdsel': { const B=UI.bd; if(!B||B.done) return; const id=+t.dataset.id; if(B.sel.includes(id)) B.sel=B.sel.filter(x=>x!==id); else if(B.sel.length<12) B.sel.push(id); else toast('Ton deck a déjà 12 héros : retire une carte avant d’en ajouter une.'); render(); return; }
     case 'bdrem': { const B=UI.bd; if(!B||B.done) return; B.sel=B.sel.filter(x=>x!==+t.dataset.id); render(); return; }
     case 'bdok': buildDone(); return;
+    case 'bdclear': if(UI.bd&&!UI.bd.done){ UI.bd.sel=[]; render(); } return;
+    case 'bdcodes': { const B=UI.bd; if(!B||B.done) return; const raw=($('#bdcodes')&&$('#bdcodes').value)||''; B.codes=raw;
+      const ok=new Set(BUILD_IDS()), nums=raw.split(/[^0-9]+/).filter(Boolean).map(Number), bad=nums.filter(n=>!ok.has(n)), sel=[...new Set(nums.filter(n=>ok.has(n)))];
+      if(sel.length>12){ toast(`${sel.length} numéros : il en faut 12 au maximum.`); return; }
+      B.sel=sel; render();
+      if(bad.length) toast(`Numéro(s) inconnu(s)${NOINT?' ou interactif(s)':''} : ${bad.join(', ')}`); else if(sel.length<12) toast(`${sel.length} carte(s) sélectionnée(s) : il en manque ${12-sel.length}.`);
+      return; }
     case 'plpage': if(UI.pl){ UI.pl.page+=+t.dataset.d; render(); } return;
     case 'plban': { const Q=UI.pl; if(!Q) return; const id=+t.dataset.id; Q.ban=Q.ban.includes(id)?Q.ban.filter(x=>x!==id):Q.ban.concat(id); render(); return; }
     case 'plreset': if(UI.pl){ UI.pl.ban=[]; render(); } return;
