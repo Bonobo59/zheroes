@@ -1467,7 +1467,7 @@ function render(){
   if(S&&S.ai&&S.phase==='draft') setTimeout(campDraftKick,60);
   useSet(S&&S.set?S.set:(TT.on&&TT.T&&TT.T.set)?TT.T.set:(S||TT.on)?'base':curSetPref());
   if(UI.tuto) return;
-  document.documentElement.classList.toggle('menu-dark',!S&&!(TT.on&&TT.T&&TT.T.phase!=='lobby')&&(UI.screen==='menu'||UI.screen==='lobby'));
+  document.documentElement.classList.toggle('menu-dark',!S&&!(TT.on&&TT.T&&TT.T.phase!=='lobby')&&UI.screen==='lobby');
   const app=$('#app');
   if(S&&(S.phase==='reveal'||S.phase==='combat')&&!isGuest()) settlePending();
   if(!S&&UI.screen!=='stats'&&UI.screen!=='lobby') document.body.classList.add('vsai'); document.body.classList.add('np2');
