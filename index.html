@@ -638,12 +638,9 @@ body.animating .board .slot{transform:none!important;transition:none!important}
 /* ===== fond carnet partout, plus de vert ===== */
 /* fond carton kraft (comme la boîte), plus de lignes de cahier ; menus en version sombre */
 :root{--kraft:#ddd2bf;--kraftd:#c9bba3}
-html,body{background:
-  radial-gradient(ellipse at 50% 0%,rgba(255,250,238,.55) 0,rgba(255,250,238,0) 60%),
-  radial-gradient(ellipse at 50% 120%,rgba(120,95,65,.28) 0,rgba(120,95,65,0) 65%),
-  repeating-linear-gradient(-35deg,rgba(90,70,45,.035) 0 2px,transparent 2px 7px),
-  var(--kraft)!important;background-attachment:fixed!important}
-html.mob #app.wrap{background:transparent}
+html,body{background:var(--paper) repeating-linear-gradient(transparent 0 25px,var(--line) 25px 26px)!important}
+html.mob #app.wrap{background:var(--paper) repeating-linear-gradient(transparent 0 25px,var(--line) 25px 26px);background-attachment:local}
+html.mob.menu-dark #app.wrap{background:transparent}
 html.menu-dark,html.menu-dark body{background:
   radial-gradient(ellipse at 50% -10%,rgba(255,200,120,.16) 0,rgba(255,200,120,0) 55%),
   radial-gradient(ellipse at 50% 110%,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 60%),
