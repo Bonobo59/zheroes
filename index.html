@@ -636,8 +636,24 @@ body.animating .board .slot{transform:none!important;transition:none!important}
 .burstfx{width:9px!important;height:9px!important}
 .ringfx{position:fixed;left:0;top:0;z-index:118;width:16px;height:16px;border-radius:50%;border:3px solid #ffd400;pointer-events:none;box-shadow:0 0 8px #ffd400}
 /* ===== fond carnet partout, plus de vert ===== */
-html,body{background:var(--paper) repeating-linear-gradient(transparent 0 25px,var(--line) 25px 26px)!important}
-html.mob #app.wrap{background:var(--paper) repeating-linear-gradient(transparent 0 25px,var(--line) 25px 26px);background-attachment:local}
+/* fond carton kraft (comme la boîte), plus de lignes de cahier ; menus en version sombre */
+:root{--kraft:#ddd2bf;--kraftd:#c9bba3}
+html,body{background:
+  radial-gradient(ellipse at 50% 0%,rgba(255,250,238,.55) 0,rgba(255,250,238,0) 60%),
+  radial-gradient(ellipse at 50% 120%,rgba(120,95,65,.28) 0,rgba(120,95,65,0) 65%),
+  repeating-linear-gradient(-35deg,rgba(90,70,45,.035) 0 2px,transparent 2px 7px),
+  var(--kraft)!important;background-attachment:fixed!important}
+html.mob #app.wrap{background:transparent}
+html.menu-dark,html.menu-dark body{background:
+  radial-gradient(ellipse at 50% -10%,rgba(255,200,120,.16) 0,rgba(255,200,120,0) 55%),
+  radial-gradient(ellipse at 50% 110%,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 60%),
+  repeating-linear-gradient(-35deg,rgba(255,255,255,.018) 0 2px,transparent 2px 8px),
+  #2a221d!important;background-attachment:fixed!important}
+html.menu-dark .topbar{color:#fff3dc!important}
+html.menu-dark .zhero{box-shadow:0 10px 30px rgba(0,0,0,.6);border-color:#14100d}
+html.menu-dark .hcard,html.menu-dark .htile,html.menu-dark .lcard,html.menu-dark .phead{box-shadow:4px 6px 0 rgba(0,0,0,.55),0 8px 22px rgba(0,0,0,.35)}
+html.menu-dark .lb-hero .lb-pill{box-shadow:2px 3px 0 rgba(0,0,0,.6)}
+html.menu-dark .lobby2 h2,html.menu-dark .lobby2>h3{color:#fff3dc}
 #app .paper{background:transparent;box-shadow:none;border-radius:0}
 .topbar{color:var(--ink)!important}
 .topbar button{background:#fff!important}
@@ -1446,6 +1462,7 @@ function render(){
   if(S&&S.ai&&S.phase==='draft') setTimeout(campDraftKick,60);
   useSet(S&&S.set?S.set:(TT.on&&TT.T&&TT.T.set)?TT.T.set:(S||TT.on)?'base':curSetPref());
   if(UI.tuto) return;
+  document.documentElement.classList.toggle('menu-dark',!S&&!(TT.on&&TT.T&&TT.T.phase!=='lobby')&&(UI.screen==='menu'||UI.screen==='lobby'));
   const app=$('#app');
   if(S&&(S.phase==='reveal'||S.phase==='combat')&&!isGuest()) settlePending();
   if(!S&&UI.screen!=='stats'&&UI.screen!=='lobby') document.body.classList.add('vsai'); document.body.classList.add('np2');
