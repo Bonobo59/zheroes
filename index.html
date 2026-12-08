@@ -279,6 +279,19 @@ b[data-vp].gain{animation:gainvp .35s}
 .toplogo{height:34px;width:auto;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .home{max-width:960px;margin:0 auto;padding:6px 6px 10px}
 .home-hero{position:relative;text-align:center;padding:18px 0 4px}
+.zhero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;margin:14px auto 6px;padding:22px 26px 22px 30px;min-height:300px;overflow:hidden;
+  background:radial-gradient(ellipse at 72% 45%,#5a4a3d 0,#3a2f28 45%,#231c18 100%);border:3px solid var(--ink);border-radius:20px 16px 22px 14px;box-shadow:6px 7px 0 rgba(43,35,32,.9)}
+.zhero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-35deg,rgba(255,255,255,.025) 0 2px,transparent 2px 9px);pointer-events:none}
+.zh-left{position:relative;z-index:2;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.zh-logo{width:min(470px,100%);height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55))}
+.zh-cred{margin-top:10px;color:#fff3dc;font-size:19px;letter-spacing:.2px}
+.zh-cred b{color:#ffd36b;font-weight:bold;white-space:nowrap}
+.zh-sub{margin-top:4px;color:#d8c8ad;font-size:14px;opacity:.85}
+.zh-box{position:relative;z-index:2;flex:0 0 auto;height:310px;width:auto;margin:0 40px -30px 0;transform:rotate(4deg);filter:drop-shadow(8px 10px 12px rgba(0,0,0,.6))}
+.zh-iello{position:absolute;z-index:3;right:14px;bottom:12px;width:64px;height:64px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.5))}
+@media (max-width:760px){.zhero{flex-direction:column;padding:18px 14px 16px;gap:8px;min-height:0}
+  .zh-box{order:-1;height:190px;margin:0 auto;transform:rotate(3deg)}.zh-cred{font-size:16px}.zh-sub{font-size:13px}
+  .zh-iello{position:static;width:52px;height:52px;margin:6px auto 0}}
 .home-hero .biglogo{position:relative;z-index:2;width:min(440px,82%)}
 .tagline{position:relative;z-index:2;margin:2px 0 0;font-size:15px;color:var(--muted);letter-spacing:.2px}
 .fan{position:absolute;inset:0;z-index:1;pointer-events:none}
@@ -1476,9 +1489,12 @@ function menuHTML(){
   const saved=loadSaved();
   const sel=(id,opts,v)=>`<select id="${id}">${opts.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select>`;
   return `<div class="home">
-   <div class="home-hero">
-     <img class="biglogo" src="logo.webp" alt="Zheroes First Draft">
-     <p class="tagline">Autobattler legacy · un jeu d’Adrien FENOUILLET et Rémi MATHIEU</p></div>
+   <div class="zhero">
+     <div class="zh-left"><img class="zh-logo" src="logo.webp" alt="Zheroes First Draft">
+       <div class="zh-cred">Un jeu de <b>Adrien Fenouillet</b> et <b>Rémi Mathieu</b></div>
+       <div class="zh-sub">Autobattler legacy · 2 à 4 joueurs · 20 min</div></div>
+     <img class="zh-box" src="box.webp" alt="Boîte de Zheroes First Draft">
+     <img class="zh-iello" src="iello.webp" alt="IELLO"></div>
    <div class="home-grid ${ONLINE?'':'solo'}">
     ${ONLINE?`<div class="hcard online"><div class="hc-head"><span class="hc-ico">🌐</span><div><h2>Jouer en ligne</h2></div></div>
       <button class="primary hbig" data-act="online">Entrer dans le salon <span id="asbadge" class="lbadge turn" style="display:none"></span></button></div>`:''}
@@ -1500,7 +1516,7 @@ function menuHTML(){
      <button class="htile" data-act="rules"><span>📜</span>Résumé des règles</button>
    </div>
    </div>
-   ${ONLINE?'<div class="center" style="margin:16px 0 6px"><img class="iello" src="iello.webp" alt="IELLO"></div>':''}
+
   </div>`;
 }
 function draftPage(pack,selId,key,ok){ // téléphone : tout le paquet en grille ; ordinateur : 4 cartes par page avec flèches. « Valider ? » sur l'illustration
