@@ -654,6 +654,14 @@ html.menu-dark .zhero{box-shadow:0 10px 30px rgba(0,0,0,.6);border-color:#14100d
 html.menu-dark .hcard,html.menu-dark .htile,html.menu-dark .lcard,html.menu-dark .phead{box-shadow:4px 6px 0 rgba(0,0,0,.55),0 8px 22px rgba(0,0,0,.35)}
 html.menu-dark .lb-hero .lb-pill{box-shadow:2px 3px 0 rgba(0,0,0,.6)}
 html.menu-dark .lobby2 h2,html.menu-dark .lobby2>h3{color:#fff3dc}
+/* bandeau d'accueil : page de cahier */
+.zhero{background:#fbf5e8 repeating-linear-gradient(transparent 0 27px,#d9cbb0 27px 28px)!important}
+.zhero::before{background:linear-gradient(90deg,transparent 0 52px,rgba(214,80,80,.55) 52px 54px,transparent 54px)!important}
+.zhero::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px rgba(120,90,50,.18)}
+.zh-cred{color:var(--ink)!important}.zh-cred b{color:#c0392b!important}
+.zh-sub{color:var(--muted)!important;opacity:1!important}
+.zh-logo{filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))!important}
+@media (max-width:760px){.zhero::before{background:linear-gradient(90deg,transparent 0 22px,rgba(214,80,80,.55) 22px 24px,transparent 24px)!important}}
 #app .paper{background:transparent;box-shadow:none;border-radius:0}
 .topbar{color:var(--ink)!important}
 .topbar button{background:#fff!important}
